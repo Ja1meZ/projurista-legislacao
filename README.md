@@ -30,7 +30,7 @@ O plugin aguarda a inclusão no diretório oficial de plugins não oficiais do O
 
 ## A base
 
-Versão 2026.11.20: **61 diplomas e 10.792 artigos** — 60 diplomas federais, em texto do Portal da Legislação (Planalto), e o Regimento Interno do Tribunal de Justiça de Pernambuco (RITJPE, versão consolidada de 01/10/2026, até a Emenda Regimental n. 46/2026, em texto do portal do TJPE) —, entre eles a Constituição Federal (com o ADCT), os Códigos Civil, de Processo Civil, Penal, de Processo Penal, Tributário Nacional, de Defesa do Consumidor e de Trânsito, a CLT, o ECA, a Lei de Execução Penal, a Lei de Improbidade Administrativa, a Lei de Drogas, a Lei Maria da Penha, a Lei de Licitações e Contratos, a LGPD e as leis processuais usuais. A lista completa, com as datas das fontes, sai do comando `listar_diplomas` e do arquivo [`dados/legislacao.relatorio.md`](dados/legislacao.relatorio.md).
+Versão 2026.11.30: **61 diplomas e 10.792 artigos** — 60 diplomas federais, em texto do Portal da Legislação (Planalto), e o Regimento Interno do Tribunal de Justiça de Pernambuco (RITJPE, versão consolidada de 01/10/2026, até a Emenda Regimental n. 46/2026, em texto do portal do TJPE) —, entre eles a Constituição Federal (com o ADCT), os Códigos Civil, de Processo Civil, Penal, de Processo Penal, Tributário Nacional, de Defesa do Consumidor e de Trânsito, a CLT, o ECA, a Lei de Execução Penal, a Lei de Improbidade Administrativa, a Lei de Drogas, a Lei Maria da Penha, a Lei de Licitações e Contratos, a LGPD e as leis processuais usuais. A lista completa, com as datas das fontes, sai do comando `listar_diplomas` e do arquivo [`dados/legislacao.relatorio.md`](dados/legislacao.relatorio.md).
 
 Como a base é feita:
 
