@@ -1,6 +1,6 @@
 import { semAcento } from "../comum/normalizar";
 import type { Artigo, Base, Diploma } from "./base";
-import { semAnotacoes, semMarcaDeTachado } from "./texto";
+import { linhasDoIntervalo } from "./texto";
 
 const VAZIAS = new Set(
 	"a o as os um uma uns umas de do da dos das em no na nos nas por para pelo pela pelos pelas com sem sob sobre ao aos que se e ou art arts artigo artigos lei inciso paragrafo alinea caput ser sera sao foi como quando qual quais nao sua seu suas seus este esta esse essa aquele aquela desta deste".split(" "),
@@ -122,7 +122,7 @@ export function buscar(base: Base, consulta: string, opcoes: OpcoesBusca = {}): 
 			if (doCaput.has(t)) contexto += 0.5 * (peso.get(t) ?? 0);
 		}
 		const nota = (n.soma + 0.6 * melhorNota + contexto) * (artigo.revogado ? 0.4 : 1);
-		achados.push({ artigo, linha: melhorLinha, caminho, trecho: semAnotacoes(semMarcaDeTachado(artigo.linhas[melhorLinha])), nota });
+		achados.push({ artigo, linha: melhorLinha, caminho, trecho: linhasDoIntervalo(artigo, melhorLinha, melhorLinha + 1, { tachadas: true, rubricas: true })[0] ?? "", nota });
 	}
 	achados.sort((a, b) => b.nota - a.nota || artigos.indexOf(a.artigo) - artigos.indexOf(b.artigo));
 	return achados.slice(0, opcoes.limite ?? 10);

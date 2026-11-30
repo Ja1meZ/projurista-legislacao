@@ -339,7 +339,17 @@ export function renderizarBlocoLegis(fonte: string, el: HTMLElement): void {
 			const ate = unidade ? unidade.fim : artigo.linhas.length;
 			for (let i = de; i < ate; i++) {
 				const texto = artigo.linhas[i];
-				bloco.createEl("p", { text: semMarcaDeTachado(texto), cls: linhaTachada(texto) ? "tachado" : "" });
+				if (linhaTachada(texto)) {
+					bloco.createEl("p", { text: semMarcaDeTachado(texto), cls: "tachado" });
+					continue;
+				}
+				// expressão riscada dentro de dispositivo vigente: aparece riscada, não como texto corrente
+				const p = bloco.createEl("p");
+				texto.split("~~").forEach((pedaco, n) => {
+					if (!pedaco) return;
+					if (n % 2 === 1) p.createEl("s", { text: pedaco });
+					else p.appendText(pedaco);
+				});
 			}
 		}
 	}

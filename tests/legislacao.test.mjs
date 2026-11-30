@@ -313,6 +313,66 @@ test("transcrição do caput seguida do inciso indicado confere", () => {
 	assert.ok(["CONFERE_LITERAL", "CONFERE_TRECHO"].includes(r.conferencias[0].resultado));
 });
 
+test("parágrafo com hífen separador (\"§ 2º - A Dívida\") é o § 2º, não o § 2º-A", () => {
+	const lef = artigo("LEF", "2");
+	assert.ok(lef.unidades.has("§2"));
+	assert.ok(!lef.unidades.has("§2-A"));
+	assert.match(citacaoPronta(lef, "§2"), /^Art\. 2º, § 2º, da Lei n\. 6\.830\/1980: “§ 2º - A Dívida Ativa/);
+	// o sufixo verdadeiro vem colado ao hífen
+	assert.ok(artigo("CPC", "85").unidades.has("§8-A"));
+	assert.ok(artigo("CP", "121").unidades.has("§2-B"));
+	for (const d of base.diplomas) {
+		for (const a of d.artigos) {
+			for (const u of a.listaUnidades) {
+				const token = u.caminho.split("/").pop();
+				if (/^§\d+-[A-Z]$/.test(token)) assert.match(a.linhas[u.inicio], /^(?:~~)?§\s*\d+\s*\.?\s*[ºo°]?-[A-Z]/, `${d.sigla} ${a.chave} ${u.caminho}`);
+			}
+		}
+	}
+});
+
+test("expressão tachada dentro de dispositivo vigente sai marcada e com aviso", () => {
+	const ld = artigo("LD", "33");
+	const ficha = fichaDispositivo(base, ld, "§4");
+	assert.match(ficha, /^ATENÇÃO: este dispositivo traz expressão TACHADA na fonte oficial: “vedada a conversão em penas restritivas de direitos”/);
+	const citacao = citacaoPronta(ld, "§4");
+	assert.match(citacao, /dois terços, ~~vedada a conversão em penas restritivas de direitos~~, desde que/);
+	assert.ok(!/Vide Resolução/.test(citacao));
+	// dispositivo sem expressão tachada continua sem marca e sem aviso
+	assert.ok(!/TACHADA|~~/.test(fichaDispositivo(base, artigo("CPC", "300"), "")));
+	// anotação riscada no fim da linha sai com as demais anotações
+	assert.ok(!/~~/.test(citacaoPronta(artigo("LLC", "75"), "I")));
+	// nenhuma citação pronta devolve como texto corrente o que a fonte risca
+	for (const d of base.diplomas) {
+		for (const a of d.artigos) {
+			if (a.revogado) continue;
+			const riscado = a.linhas.some((l) => !(l.trim().startsWith("~~") && l.trim().endsWith("~~")) && l.includes("~~"));
+			if (!riscado) continue;
+			const texto = linhasDaUnidade(a, undefined, { anotacoes: true }).join("\n");
+			assert.ok(texto.includes("~~"), `${d.sigla} ${a.chave}`);
+		}
+	}
+});
+
+test("verificação: transcrição do texto em vigor confere; a que reproduz expressão tachada recebe ressalva", () => {
+	const vigente = verificar(
+		'Nos termos do art. 33, § 4º, da Lei n. 11.343/2006: "Nos delitos definidos no caput e no § 1º deste artigo, as penas poderão ser reduzidas de um sexto a dois terços, desde que o agente seja primário, de bons antecedentes, não se dedique às atividades criminosas nem integre organização criminosa."',
+	);
+	assert.equal(vigente.conferencias[0].resultado, "CONFERE_LITERAL");
+	assert.equal(vigente.veredito, "INTEGRALMENTE_VERIFICADO");
+	const riscada = verificar(
+		'Nos termos do art. 33, § 4º, da Lei n. 11.343/2006: "Nos delitos definidos no caput e no § 1º deste artigo, as penas poderão ser reduzidas de um sexto a dois terços, vedada a conversão em penas restritivas de direitos, desde que o agente seja primário, de bons antecedentes, não se dedique às atividades criminosas nem integre organização criminosa."',
+	);
+	assert.equal(riscada.conferencias[0].resultado, "CONFERE_LITERAL");
+	assert.ok(riscada.conferencias[0].notas.some((n) => n.includes("tachada na fonte oficial")));
+	assert.equal(riscada.veredito, "VERIFICADO_COM_RESSALVAS");
+	const marcada = verificar(`Dispõe a lei: ${citacaoPronta(artigo("LD", "33"), "§4")}`);
+	assert.equal(marcada.conferencias[0].resultado, "CONFERE_LITERAL");
+	assert.ok(!marcada.conferencias[0].notas.some((n) => n.includes("tachada na fonte oficial")));
+	const eca = verificar('Art. 49 do ECA: "A morte dos adotantes não restabelece o poder familiar dos pais naturais."');
+	assert.equal(eca.conferencias[0].resultado, "CONFERE_LITERAL");
+});
+
 test("texto sem referências", () => {
 	assert.equal(verificar("O recurso não merece provimento.").veredito, "SEM_REFERENCIAS");
 });

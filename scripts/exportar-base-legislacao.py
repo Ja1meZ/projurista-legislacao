@@ -39,7 +39,8 @@ ASPAS_ABRE = "“\"‘'"
 RE_PONTILHADO = re.compile(r"\.{6,}|…{3,}")
 
 RE_CAPUT = re.compile(r"^Art(?:igo)?\.?\s*(\d{1,4}(?:\.\d{3})?)\s*[ºo°]?\s*(-[A-Z](?:-[A-Z])?)?(?![\w])")
-RE_PAR = re.compile(r"^§\s*(\d+)\s*\.?\s*[ºo°]?\s*(?:-\s?([A-Z])(?![a-zà-ú]))?")
+# o sufixo ("§ 2º-A") vem colado ao hífen; "§ 2º - A Dívida" é o § 2º com hífen separador e texto iniciado por "A"
+RE_PAR = re.compile(r"^§\s*(\d+)\s*\.?\s*[ºo°]?(?:-([A-Z])(?![a-zà-ú]))?")
 RE_PAR_UNICO = re.compile(r"^Par[áa]grafo\s+[úu]nico", re.I)
 RE_INCISO = re.compile(r"^([IVXLCDM]+)(?:-([A-Z]))?\s*[-–—](?:\s|$)")
 RE_INCISO_PAREN = re.compile(r"^([IVXLCDM]+)\)\s")

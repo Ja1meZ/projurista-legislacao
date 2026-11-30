@@ -1,7 +1,7 @@
 import { Diferenca, chaveForma, comparavel, diferencas, palavras, palavrasVisiveis, semelhanca } from "../comum/normalizar";
 import type { Artigo, Base, Diploma, Unidade } from "./base";
 import { Referencia, detectarReferencias } from "./detector";
-import { linhasDaUnidade, linhasDoIntervalo, nomeDoCaminho, nomeDoDispositivo, semAnotacoes, semMarcaDeTachado } from "./texto";
+import { linhasDaUnidade, linhasDoIntervalo, nomeDoCaminho, nomeDoDispositivo, semAnotacoes, semMarcaDeTachado, tachadasNoIntervalo } from "./texto";
 
 export type Resultado =
 	| "CONFERE_LITERAL"
@@ -58,8 +58,9 @@ function semPontoFinal(s: string): string {
 	return s.replace(/[.;:,\s]+$/, "");
 }
 
+/** A transcrição pode trazer a marca de tachado (~~ ~~) copiada da citação pronta: a marca não é texto. */
 function limparCitacao(s: string): string {
-	return comparavel(s);
+	return comparavel(s.replace(/~~/g, ""));
 }
 
 /** Aspas e pontuação nas pontas não distinguem duas transcrições do mesmo texto. */
@@ -108,12 +109,20 @@ interface Cotejo {
 	nota?: string;
 }
 
-/** Textos oficiais de um intervalo: sem e com as anotações de alteração legislativa. */
+/**
+ * Textos oficiais de um intervalo: sem e com as anotações de alteração legislativa. Havendo expressão riscada dentro
+ * de dispositivo vigente, entram o texto em vigor (sem a expressão) e, depois, o texto com ela, para reconhecer a
+ * transcrição que a reproduz — caso em que a conferência registra a ressalva.
+ */
 function versoes(artigo: Artigo, unidade: Unidade | undefined): string[] {
-	const sem = comparavel(linhasDaUnidade(artigo, unidade, { rubricas: false }).join(" "));
-	const com = comparavel(linhasDaUnidade(artigo, unidade, { anotacoes: true, rubricas: true, tachadas: true }).join(" "));
-	const comSemRubrica = comparavel(linhasDaUnidade(artigo, unidade, { anotacoes: true }).join(" "));
-	return [...new Set([sem, comSemRubrica, com])];
+	const saida: string[] = [];
+	const internos: Array<"omite" | "texto"> = tachadasNoIntervalo(artigo, unidade).length ? ["omite", "texto"] : ["texto"];
+	for (const interno of internos) {
+		saida.push(comparavel(linhasDaUnidade(artigo, unidade, { rubricas: false, interno }).join(" ")));
+		saida.push(comparavel(linhasDaUnidade(artigo, unidade, { anotacoes: true, interno }).join(" ")));
+		saida.push(comparavel(linhasDaUnidade(artigo, unidade, { anotacoes: true, rubricas: true, tachadas: true, interno }).join(" ")));
+	}
+	return [...new Set(saida)];
 }
 
 function cobertura(citado: string[], oficial: string[]): number {
@@ -133,9 +142,9 @@ function comAscendentes(artigo: Artigo, unidade: Unidade): string[] {
 		if (pai) cabecas.push(pai);
 	}
 	if (cabecas.length === 0) return [];
-	const montar = (anotacoes: boolean) =>
-		comparavel([...cabecas.flatMap((c) => linhasDoIntervalo(artigo, c.inicio, c.inicio + 1, { anotacoes })), ...linhasDaUnidade(artigo, unidade, { anotacoes })].join(" "));
-	return [...new Set([montar(false), montar(true)])];
+	const montar = (anotacoes: boolean, interno: "omite" | "texto" = "texto") =>
+		comparavel([...cabecas.flatMap((c) => linhasDoIntervalo(artigo, c.inicio, c.inicio + 1, { anotacoes, interno })), ...linhasDaUnidade(artigo, unidade, { anotacoes, interno })].join(" "));
+	return [...new Set([montar(false, "omite"), montar(true, "omite"), montar(false), montar(true)])];
 }
 
 /** Compara o trecho citado com o texto literal do dispositivo (e, se preciso, com o artigo inteiro e as redações anteriores). */
@@ -199,7 +208,7 @@ export function cotejar(citado: string, artigo: Artigo, unidade: Unidade | undef
 	let nota = semelhanca(pc, palavras(alvo[0]));
 	const de = unidade ? unidade.inicio : 0;
 	const ate = unidade ? unidade.fim : artigo.linhas.length;
-	for (const linha of linhasDoIntervalo(artigo, de, ate)) {
+	for (const linha of linhasDoIntervalo(artigo, de, ate, { interno: "omite" })) {
 		const s = semelhanca(pc, palavras(linha));
 		if (s > nota) {
 			nota = s;
@@ -229,7 +238,7 @@ function apararDiferencas(lista: Diferenca[]): Diferenca[] {
 function unidadeQueContem(artigo: Artigo, citado: string): string | undefined {
 	let achada: Unidade | undefined;
 	for (const u of artigo.listaUnidades) {
-		const o = comparavel(linhasDaUnidade(artigo, u).join(" "));
+		const o = comparavel(linhasDaUnidade(artigo, u, { interno: "texto" }).join(" "));
 		if (trechosEmOrdem(citado, o) || mesmaForma(citado, o)) {
 			if (!achada || u.fim - u.inicio <= achada.fim - achada.inicio) achada = u;
 		}
@@ -244,7 +253,7 @@ function unidadeQueContem(artigo: Artigo, citado: string): string | undefined {
 export function pareceTranscricao(citado: string, artigo: Artigo): boolean {
 	const pc = palavras(limparCitacao(citado));
 	if (pc.length < 5) return false;
-	const textos = [linhasDoIntervalo(artigo, 0, artigo.linhas.length, { anotacoes: true, tachadas: true }).join(" "), artigo.anteriores.join(" ")];
+	const textos = [linhasDoIntervalo(artigo, 0, artigo.linhas.length, { anotacoes: true, tachadas: true, interno: "texto" }).join(" "), artigo.anteriores.join(" ")];
 	for (const t of textos) {
 		const po = palavras(t);
 		if (po.length < 5) continue;
@@ -381,6 +390,16 @@ function conferirReferencia(ref: Referencia, texto: string, base: Base, opcoes: 
 	conf.resultado = cotejo.resultado;
 	if (cotejo.diferencas?.length) conf.diferencas = cotejo.diferencas;
 	if (cotejo.nota) conf.notas.push(cotejo.nota);
+	if (confere(cotejo.resultado)) {
+		// o trecho que a própria transcrição mantém riscado (~~ ~~) já está ressalvado
+		const citadoPlano = chaveForma(ref.transcricao.texto.replace(/~~[^~]*~~/g, " "));
+		const reproduzidas = tachadasNoIntervalo(artigo, unidade).filter((t) => chaveForma(t).length >= 4 && citadoPlano.includes(chaveForma(t)));
+		if (reproduzidas.length) {
+			conf.notas.push(
+				`A transcrição reproduz expressão tachada na fonte oficial (${reproduzidas.map((t) => `“${t}”`).join("; ")}), que não integra o texto em vigor: confira a anotação do dispositivo e omita o trecho ou faça a ressalva.`,
+			);
+		}
+	}
 	if (cotejo.resultado === "CONFERE_COM_REDACAO_ANTERIOR" && RE_RESSALVA.test(contexto)) {
 		conf.notas.push("O texto ressalva que se trata de redação anterior.");
 	}
@@ -415,7 +434,7 @@ export function verificarTexto(texto: string, base: Base, opcoes: OpcoesVerifica
 			if (c.notas.some((n) => n.startsWith("O texto ressalva"))) ressalva = true;
 			else bloqueia = true;
 		}
-		if (RESSALVAM.includes(c.resultado) || c.notas.some((n) => /presumido|lido como|revogado na fonte|consenso/.test(n))) ressalva = true;
+		if (RESSALVAM.includes(c.resultado) || c.notas.some((n) => /presumido|lido como|revogado na fonte|tachada na fonte|consenso/.test(n))) ressalva = true;
 	}
 	const veredito: Veredito = conferencias.length === 0 ? "SEM_REFERENCIAS" : bloqueia ? "NAO_VERIFICADO" : ressalva ? "VERIFICADO_COM_RESSALVAS" : "INTEGRALMENTE_VERIFICADO";
 	return { veredito, versaoBase: base.versao, conferencias, contagem };

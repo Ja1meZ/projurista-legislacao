@@ -7,7 +7,7 @@ import type { Artigo, Unidade } from "./base";
  * Não integram o texto da lei. "(VETADO)" e "(Revogado)" são conteúdo e ficam.
  */
 const INICIO_ANOTACAO =
-	"(?:Reda[çc][ãa]o|Inclu[íi]d[oa]|Incu[íi]d[oa]|Acrescid[oa]|Acrescentad[oa]|Renumera|Numerad[oa]|Vide\\b|Vig[êe]ncia|Regulament|Produ[çc][ãa]o de efeito|Transformad[oa]|Promulga[çc][ãa]o|Restabelecid[oa]|Restaurad[oa]|Suprimid[oa]|Veto rejeitado|Par[áa]grafo (?:[úu]nico )?(?:inclu[íi]do|renumerado|acrescido)|Inciso (?:inclu[íi]do|acrescido|renumerado)|Al[íi]nea (?:inclu[íi]da|acrescida|renumerada)|Artigo (?:inclu[íi]do|acrescido)|Express[ãa]o (?:declarada|suprimida)|Declarad[oa] inconstitucional|Revogad[oa] pel[oa]|Alterad[oa] pel[oa]|Aterad[oa] pel[oa]|Inserid[oa] pel[oa])";
+	"(?:Reda[çc][ãa]o|Inclu[íi]d[oa]|Incu[íi]d[oa]|Acrescid[oa]|Acrescentad[oa]|Renumera|Numerad[oa]|Vide\\b|Vig[êe]ncia|Regulament|Produ[çc][ãa]o de efeito|Transformad[oa]|Promulga[çc][ãa]o|Restabelecid[oa]|Restaurad[oa]|Suprimid[oa]|Veto rejeitado|Par[áa]grafo (?:[úu]nico )?(?:inclu[íi]do|renumerado|acrescido)|Inciso (?:inclu[íi]do|acrescido|renumerado)|Al[íi]nea (?:inclu[íi]da|acrescida|renumerada)|Artigo (?:inclu[íi]do|acrescido)|Express(?:[ãa]o|[õo]es) (?:declaradas?|suprimidas?|substitu[íi]das?)|Declarad[oa] inconstitucional|Revogad[oa] pel[oa]|Alterad[oa] pel[oa]|Aterad[oa] pel[oa]|Inserid[oa] pel[oa])";
 const RE_ANOTACAO_FINAL = new RegExp(`\\s*\\(\\s*${INICIO_ANOTACAO}[^()]*(?:\\([^()]*\\)[^()]*)*\\)?\\.?\\s*$`, "i");
 const RE_PALAVRA_FINAL = /(?<=\))\s*(?:Vig[êe]ncia(?: encerrada)?|Produ[çc][ãa]o de efeitos?|Regulamento)\s*$/i;
 
@@ -18,8 +18,58 @@ export function linhaTachada(linha: string): boolean {
 	return s.length > 4 && s.startsWith("~~") && s.endsWith("~~");
 }
 
+/** Tira as marcas de tachado e MANTÉM o texto riscado. Só para comparação e busca: nunca para exibir como texto vigente. */
 export function semMarcaDeTachado(linha: string): string {
 	return linhaTachada(linha) ? linha.trim().slice(2, -2).trim() : linha.replace(/~~/g, "");
+}
+
+const RE_EXPRESSAO_TACHADA = /~~([^~]+)~~/g;
+
+/** A linha é vigente, mas traz expressão riscada na fonte (suprimida, substituída ou declarada inconstitucional)? */
+export function temTachadoInterno(linha: string): boolean {
+	return !linhaTachada(linha) && linha.includes("~~");
+}
+
+/** Expressões riscadas dentro de uma linha vigente, na ordem em que aparecem. */
+export function expressoesTachadas(linha: string): string[] {
+	if (!temTachadoInterno(linha)) return [];
+	return [...linha.matchAll(RE_EXPRESSAO_TACHADA)].map((m) => m[1].trim()).filter((t) => t.length > 0);
+}
+
+/**
+ * Linha vigente sem as expressões riscadas, com a pontuação que sobra em volta delas ajustada.
+ * Serve só ao cotejo de transcrições (quem cita o texto em vigor omite o trecho riscado); não é texto para copiar.
+ */
+export function semExpressoesTachadas(linha: string): string {
+	if (!temTachadoInterno(linha)) return linha;
+	return linha
+		.replace(/\s*~~[^~]*~~\s*/g, " ")
+		.replace(/~~/g, "")
+		.replace(/\s+([,.;:)])/g, "$1")
+		.replace(/\(\s+/g, "(")
+		.replace(/\(\)/g, "")
+		.replace(/,(?=[,.;:])/g, "")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+/**
+ * Tira as anotações finais de uma linha vigente preservando as marcas das expressões riscadas que ficam no texto.
+ * As anotações saem sempre do fim da linha: o que sobra é um prefixo do texto sem marcas, e as marcas voltam nele.
+ */
+function semAnotacoesComMarcas(linha: string): string {
+	const partes = linha.split("~~");
+	const plano = partes.join("");
+	const limite = semAnotacoes(plano).length;
+	let saida = "";
+	let consumido = 0;
+	for (let i = 0; i < partes.length && consumido < limite; i++) {
+		const pedaco = partes[i].slice(0, limite - consumido);
+		consumido += pedaco.length;
+		const riscado = i % 2 === 1;
+		saida += riscado && pedaco.trim() ? `~~${pedaco}~~` : pedaco;
+	}
+	return saida.trimEnd();
 }
 
 /** Remove, por regra fixa, as anotações finais de alteração legislativa de uma linha. */
@@ -42,6 +92,13 @@ export interface OpcoesTexto {
 	tachadas?: boolean;
 	/** Mantém as rubricas marginais ("Homicídio simples"). */
 	rubricas?: boolean;
+	/**
+	 * Expressão riscada dentro de dispositivo vigente: "marca" (padrão) mantém o trecho entre ~~ ~~;
+	 * "texto" mantém o trecho sem a marca e "omite" o retira — estes dois só para cotejo de transcrições.
+	 */
+	interno?: "marca" | "texto" | "omite";
+	/** Com `tachadas`: mantém entre ~~ ~~ as linhas revogadas de artigo vigente, para não se confundirem com as vigentes. */
+	marcaTachadas?: boolean;
 }
 
 /** Linhas de um intervalo do artigo, filtradas conforme as opções. Nada é reescrito além dos cortes previstos. */
@@ -52,9 +109,29 @@ export function linhasDoIntervalo(artigo: Artigo, inicio: number, fim: number, o
 		const linha = artigo.linhas[i];
 		if (!artigo.revogado && !opcoes.tachadas && linhaTachada(linha)) continue;
 		if (!opcoes.rubricas && rubricas.has(i)) continue;
+		if (temTachadoInterno(linha)) {
+			const interno = opcoes.interno ?? "marca";
+			if (interno === "marca") saida.push(opcoes.anotacoes ? linha.trim() : semAnotacoesComMarcas(linha.trim()));
+			else {
+				const plana = interno === "omite" ? semExpressoesTachadas(linha) : semMarcaDeTachado(linha);
+				saida.push(opcoes.anotacoes ? plana : semAnotacoes(plana));
+			}
+			continue;
+		}
 		const limpa = semMarcaDeTachado(linha);
-		saida.push(opcoes.anotacoes ? limpa : semAnotacoes(limpa));
+		const texto = opcoes.anotacoes ? limpa : semAnotacoes(limpa);
+		saida.push(opcoes.marcaTachadas && !artigo.revogado && linhaTachada(linha) ? `~~${texto}~~` : texto);
 	}
+	return saida;
+}
+
+/** Expressões riscadas que ficam dentro das linhas vigentes de um intervalo do artigo. */
+export function tachadasNoIntervalo(artigo: Artigo, unidade: Unidade | undefined): string[] {
+	if (artigo.revogado) return [];
+	const de = unidade ? unidade.inicio : 0;
+	const ate = unidade ? unidade.fim : artigo.linhas.length;
+	const saida: string[] = [];
+	for (let i = de; i < ate; i++) saida.push(...expressoesTachadas(semAnotacoesComMarcas(artigo.linhas[i].trim())));
 	return saida;
 }
 

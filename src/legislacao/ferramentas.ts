@@ -3,7 +3,7 @@ import { Artigo, Base, Diploma, baseLegislacao, resumoCobertura } from "./base";
 import { buscar } from "./busca";
 import { Conferencia, Relatorio, Resultado, Veredito, verificarTexto } from "./comparador";
 import { diplomaNoInicio, interpretarReferencia } from "./referencia";
-import { hierarquiaDoArtigo, linhasDaUnidade, linhasDoIntervalo, nomeDoCaminho, nomeDoDispositivo } from "./texto";
+import { hierarquiaDoArtigo, linhasDaUnidade, linhasDoIntervalo, nomeDoCaminho, nomeDoDispositivo, tachadasNoIntervalo } from "./texto";
 
 const SOMENTE_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -77,15 +77,28 @@ export function fichaDispositivo(base: Base, artigo: Artigo, caminho: string): s
 	for (const aviso of [...artigo.avisos, ...d.avisos]) linhas.push(`AVISO: ${aviso}`);
 	if (artigo.avisos.length + d.avisos.length) linhas.push("");
 	if (!efetivo) unidade = undefined;
+	const riscadas = tachadasNoIntervalo(artigo, unidade);
+	if (riscadas.length) {
+		linhas.push(
+			`ATENÇÃO: este dispositivo traz ${riscadas.length === 1 ? "expressão TACHADA" : "expressões TACHADAS"} na fonte oficial: ${riscadas.map((t) => `“${t}”`).join("; ")}. O trecho aparece abaixo entre ~~ ~~ e NÃO integra o texto em vigor (foi suprimido, substituído ou declarado inconstitucional; a anotação do dispositivo diz qual). Não o transcreva como direito vigente: ao citar, omita-o com “[...]” ou faça a ressalva.`,
+			"",
+		);
+	}
 
 	linhas.push(`${d.nome} (${d.lei}) — ${nomeDoDispositivo(artigo, efetivo)}`);
 	const hierarquia = hierarquiaDoArtigo(artigo);
 	if (hierarquia) linhas.push(hierarquia);
 	linhas.push("", `Texto literal (fonte oficial, ${d.dataFonte}):`);
-	linhas.push(...linhasDaUnidade(artigo, unidade, { anotacoes: true, tachadas: true, rubricas: true }));
+	linhas.push(...linhasDaUnidade(artigo, unidade, { anotacoes: true, tachadas: true, rubricas: true, marcaTachadas: true }));
 	const citacao = citacaoPronta(artigo, efetivo);
 	if (citacao && !(unidade?.tachada)) {
-		linhas.push("", "Citação pronta (copie sem alterar; sem as anotações de alteração legislativa):", citacao);
+		linhas.push(
+			"",
+			riscadas.length
+				? "Citação pronta (sem as anotações de alteração legislativa; o trecho entre ~~ ~~ está tachado na fonte e não é texto vigente):"
+				: "Citação pronta (copie sem alterar; sem as anotações de alteração legislativa):",
+			citacao,
+		);
 	}
 	if (unidade && unidade.caminho !== "caput" && !artigo.plano) {
 		const caput = artigo.unidades?.get("caput");
@@ -344,4 +357,4 @@ export const verificarCitacoesLegislacao: Ferramenta = {
 export const FERRAMENTAS_LEGISLACAO: Ferramenta[] = [obterDispositivo, buscarLegislacao, listarDiplomas, verificarCitacoesLegislacao];
 
 export const INSTRUCOES_LEGISLACAO =
-	"Legislação federal (Constituição, códigos e leis usuais): nunca transcreva dispositivo de lei de memória. Antes de citar o teor de um artigo, parágrafo, inciso ou alínea, chame obter_dispositivo e copie a citação pronta, sem alterar; para descobrir qual artigo trata de um assunto, use buscar_legislacao; para saber se um diploma está na base, listar_diplomas. Informe ao usuário as ressalvas devolvidas (dispositivo revogado, falta de consenso na fonte, data da fonte). Diploma ou artigo ausente da base não é inexistente: diga que não está na base e não reconstrua o texto. Ao analisar um documento ou antes de entregar um texto que cite legislação, chame verificar_citacoes_legislacao com o texto integral e corrija o que não conferir.";
+	"Legislação federal (Constituição, códigos e leis usuais): nunca transcreva dispositivo de lei de memória. Antes de citar o teor de um artigo, parágrafo, inciso ou alínea, chame obter_dispositivo e copie a citação pronta, sem alterar; para descobrir qual artigo trata de um assunto, use buscar_legislacao; para saber se um diploma está na base, listar_diplomas. Informe ao usuário as ressalvas devolvidas (dispositivo revogado, expressão tachada, falta de consenso na fonte, data da fonte). Trecho devolvido entre ~~ ~~ está tachado na fonte oficial e não é texto vigente: não o transcreva como direito em vigor. Diploma ou artigo ausente da base não é inexistente: diga que não está na base e não reconstrua o texto. Ao analisar um documento ou antes de entregar um texto que cite legislação, chame verificar_citacoes_legislacao com o texto integral e corrija o que não conferir.";
