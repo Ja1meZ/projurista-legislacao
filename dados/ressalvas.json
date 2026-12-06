@@ -23,6 +23,18 @@
   ],
   "CLT:580": [
    "O bloco deste artigo traz, antes do caput, duas redações antigas da alínea \"c\" (com tabelas em cruzeiros), que a conversão não separou como redação anterior. Vale o texto a partir de \"Art. 580. A contribuição sindical será recolhida\"; confira as tabelas no Portal da Legislação (Planalto) antes de citar."
+  ],
+  "LInq:62": [
+   "As três vias de extração não chegaram a consenso neste artigo. A divergência está só no espaçamento da redação anterior do caput (\"observar - se -á\"); o texto vigente (Lei nº 12.112, de 2009) foi conferido com a página do Planalto em 06/12/2026."
+  ],
+  "LPS:17": [
+   "As três vias de extração não chegaram a consenso neste artigo, que tem três redações sucessivas do caput. O caput vigente (Lei nº 13.003, de 2014) foi conferido com a página do Planalto em 06/12/2026."
+  ],
+  "CMont:57": [
+   "O bloco deste artigo traz, depois das alíneas, o fecho da Convenção (\"EM TESTEMUNHO DO QUE ...\" e \"FEITO em Montreal ...\"), que não integra o Artigo 57."
+  ],
+  "L10931:57": [
+   "Este artigo transcreve alterações à Lei nº 9.514/1997. As alterações aos arts. 8º e 16 estão tachadas na página do Planalto (revogadas pela Lei nº 14.430, de 2022) e vêm marcadas como tachadas. Para o texto em vigor da Lei nº 9.514/1997, consulte o próprio diploma (L9514)."
   ]
  },
  "diplomas": {
@@ -50,6 +62,12 @@
   ],
   "RITJPE": [
    "Texto consolidado publicado pelo TJPE (versão de 01/10/2026, até a Emenda Regimental n. 46/2026), e não pelo Planalto. As alterações aparecem como anotações entre parênteses no próprio texto. A rotina mensal não confere este diploma: alteração regimental posterior deve ser conferida no portal do TJPE."
+  ],
+  "CMont": [
+   "Texto da Convenção de Montreal de 1999, promulgada pelo Decreto nº 5.910, de 27/09/2006: os artigos desta base são os da Convenção (\"Artigo 1\" a \"Artigo 57\", com parágrafos numerados \"1.\", \"2.\"), não os três artigos do decreto de promulgação. Consulte como \"art. 22 da Convenção de Montreal\"; na peça, identifique o dispositivo como Artigo da Convenção de Montreal (promulgada pelo Decreto n. 5.910/2006), e não como artigo do decreto."
+  ],
+  "LPS": [
+   "A página do Planalto traz, tachadas, anotações \"(Vide Medida Provisória nº ...)\" ao lado de dispositivos vigentes; nesta base essas anotações aparecem sem a marca de tachado. Não são texto de lei."
   ]
  },
  "ausentes": [

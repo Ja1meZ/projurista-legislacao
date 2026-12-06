@@ -229,5 +229,58 @@
   "RITJ/PE",
   "RI/TJPE",
   "RITJPE"
+ ],
+ "LInq": [
+  "Lei do Inquilinato",
+  "Lei de Locações",
+  "Lei das Locações",
+  "Lei de Locação"
+ ],
+ "DL911": [
+  "Decreto-Lei 911/1969",
+  "Decreto-Lei n. 911/1969",
+  "DL 911/69",
+  "Lei da Alienação Fiduciária"
+ ],
+ "L9514": [
+  "Lei da Alienação Fiduciária de Imóveis",
+  "Lei do Sistema de Financiamento Imobiliário",
+  "Lei do SFI"
+ ],
+ "L10931": [
+  "Lei da Cédula de Crédito Bancário",
+  "Lei do Patrimônio de Afetação"
+ ],
+ "L10820": [
+  "Lei do Crédito Consignado",
+  "Lei do Consignado",
+  "Lei do Empréstimo Consignado"
+ ],
+ "LPS": [
+  "Lei dos Planos de Saúde",
+  "Lei de Planos de Saúde",
+  "Lei dos Planos e Seguros Privados de Assistência à Saúde"
+ ],
+ "CBA": [
+  "Código Brasileiro de Aeronáutica",
+  "CBAer",
+  "Código de Aeronáutica"
+ ],
+ "CMont": [
+  "Convenção de Montreal",
+  "Convenção de Montreal de 1999",
+  "Convenção para a Unificação de Certas Regras Relativas ao Transporte Aéreo Internacional"
+ ],
+ "LC26": [
+  "Lei Complementar 26/1975",
+  "LC 26/1975",
+  "LC n. 26/1975",
+  "LC 26/75",
+  "Lei do PIS-PASEP"
+ ],
+ "LPE": [
+  "Lei do Processo Eletrônico",
+  "Lei do Processo Judicial Eletrônico",
+  "Lei de Informatização do Processo Judicial"
  ]
 }
