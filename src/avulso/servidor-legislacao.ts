@@ -13,8 +13,9 @@
  */
 import { readFileSync } from "fs";
 import { CONFIGURACOES_PADRAO } from "../configuracoes";
-import { baseLegislacao, resumoCobertura } from "../legislacao/base";
-import { FERRAMENTAS_LEGISLACAO, INSTRUCOES_LEGISLACAO, buscarLegislacao, listarDiplomas, obterDispositivo, verificarCitacoesLegislacao } from "../legislacao/ferramentas";
+import { resumoCobertura } from "../legislacao/base";
+import { FERRAMENTAS_LEGISLACAO, baseLegislacao, buscarLegislacao, listarDiplomas, obterDispositivo, verificarCitacoesLegislacao } from "../legislacao/embutida";
+import { INSTRUCOES_LEGISLACAO } from "../legislacao/ferramentas";
 import { Despachante } from "../mcp/despachante";
 import type { ContextoFerramenta } from "../mcp/tipos";
 import { Registro } from "../registro";

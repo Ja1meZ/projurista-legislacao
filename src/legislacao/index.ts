@@ -5,4 +5,5 @@ export * from "./detector";
 export * from "./comparador";
 export * from "./busca";
 export * from "./ferramentas";
+export * from "./embutida";
 export * from "./notas";

@@ -5,7 +5,7 @@ import * as path from "path";
 import { CONFIGURACOES_PADRAO, Configuracoes, NOME_SERVIDOR } from "./configuracoes";
 import { Registro } from "./registro";
 import { Despachante } from "./mcp/despachante";
-import { FERRAMENTAS_LEGISLACAO } from "./legislacao/ferramentas";
+import { FERRAMENTAS_LEGISLACAO } from "./legislacao/embutida";
 import { TransporteTcp, PREFIXO_TOKEN } from "./transports/tcp";
 import {
 	ParametrosConexao,

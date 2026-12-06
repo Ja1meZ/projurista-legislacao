@@ -1,5 +1,5 @@
-import { ErroFerramenta, Ferramenta, ResultadoFerramenta } from "../mcp/tipos";
-import { Artigo, Base, Diploma, baseLegislacao, resumoCobertura } from "./base";
+import { ContextoNucleo, ErroFerramenta, FerramentaNucleo, ResultadoFerramenta } from "../mcp/tipos-nucleo";
+import { Artigo, Base, Diploma, MOTIVO_FORA_DO_PLANO, restringirBase, resumoCobertura } from "./base";
 import { buscar } from "./busca";
 import { Conferencia, Relatorio, Resultado, Veredito, verificarTexto } from "./comparador";
 import { diplomaNoInicio, interpretarReferencia } from "./referencia";
@@ -7,12 +7,25 @@ import { hierarquiaDoArtigo, linhasDaUnidade, linhasDoIntervalo, nomeDoCaminho, 
 
 const SOMENTE_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
+/** Contexto das ferramentas de legislação: a base vem por aqui (embutida, no plugin; lida do disco, num servidor). */
+export interface ContextoLegislacao extends ContextoNucleo {
+	baseLegislacao?: Base;
+}
+
+type FerramentaLegislacao = FerramentaNucleo<ContextoLegislacao>;
+
+function baseDe(contexto: ContextoLegislacao | undefined): Base {
+	const completa = contexto?.baseLegislacao;
+	if (!completa) throw new Error("Base de legislação não informada no contexto da ferramenta.");
+	return contexto.acesso ? restringirBase(completa, contexto.acesso) : completa;
+}
+
 function texto(conteudo: string): ResultadoFerramenta {
 	return { content: [{ type: "text", text: conteudo }] };
 }
 
 export function rodape(base: Base): string {
-	return `Base Projurista Legislação ${base.versao} — ${resumoCobertura(base)}. Texto das fontes oficiais (Portal da Legislação do Planalto; o Regimento Interno do TJPE, do portal do TJPE), fotografado na data da fonte de cada diploma; alteração posterior não está refletida. Diploma ou artigo ausente da base não é inexistente.`;
+	return `Base Projurista Legislação ${base.versao} — ${resumoCobertura(base)}. Texto das fontes oficiais (Portal da Legislação do Planalto${base.porSigla("RITJPE") ? "; o Regimento Interno do TJPE, do portal do TJPE" : ""}), fotografado na data da fonte de cada diploma; alteração posterior não está refletida. Diploma ou artigo ausente da base não é inexistente.`;
 }
 
 function maiuscula(s: string): string {
@@ -133,7 +146,7 @@ function naoEncontrado(base: Base, diploma: Diploma, chave: string): string {
 	].join("\n");
 }
 
-export const obterDispositivo: Ferramenta = {
+const obterDispositivo: FerramentaLegislacao = {
 	name: "obter_dispositivo",
 	description:
 		"Devolve o texto LITERAL de um dispositivo de lei (artigo, parágrafo, inciso, alínea ou item) da base embutida, com a citação pronta para copiar, a posição no diploma, as ressalvas (revogação, falta de consenso na fonte) e o hash de integridade. Use SEMPRE antes de transcrever ou citar o teor de um artigo: nunca escreva texto de lei de memória. Aceita a referência escrita livremente (\"art. 1.015, parágrafo único, do CPC\", \"CF 5 LV\", \"art. 37, § 6º, da Constituição\") ou os campos separados.",
@@ -148,8 +161,8 @@ export const obterDispositivo: Ferramenta = {
 		},
 		additionalProperties: false,
 	},
-	executar(args) {
-		const base = baseLegislacao();
+	executar(args, contexto) {
+		const base = baseDe(contexto);
 		let lida;
 		if (typeof args.referencia === "string" && args.referencia.trim()) {
 			const padrao = lerDiploma(base, args.diploma);
@@ -164,7 +177,8 @@ export const obterDispositivo: Ferramenta = {
 			lida = interpretarReferencia(base, `${d.corpo ? "ADCT " : ""}art. ${artigo}${sub}`, d.diploma);
 		}
 		if (lida.fora) {
-			return Promise.resolve(texto(`NÃO ENCONTRADO NA BASE: ${lida.fora.rotulo}. ${lida.fora.motivo}\nNão escreva o dispositivo de memória: consulte a fonte oficial.\n${rodape(base)}`));
+			const titulo = lida.fora.motivo.startsWith(MOTIVO_FORA_DO_PLANO) ? "NÃO INCLUÍDO NO SEU PLANO" : "NÃO ENCONTRADO NA BASE";
+			return Promise.resolve(texto(`${titulo}: ${lida.fora.rotulo}. ${lida.fora.motivo}\nNão escreva o dispositivo de memória: consulte a fonte oficial.\n${rodape(base)}`));
 		}
 		if (lida.erro || !lida.diploma || !lida.chave) throw new ErroFerramenta(lida.erro ?? "Referência não compreendida.");
 		const artigo = lida.diploma.obter(lida.chave);
@@ -174,7 +188,7 @@ export const obterDispositivo: Ferramenta = {
 	},
 };
 
-export const buscarLegislacao: Ferramenta = {
+const buscarLegislacao: FerramentaLegislacao = {
 	name: "buscar_legislacao",
 	description:
 		"Procura, pelo assunto ou por palavras do texto, os dispositivos de lei da base embutida (Constituição, códigos e leis federais usuais, e o Regimento Interno do TJPE). Devolve os artigos mais pertinentes, com o trecho que responde à busca e a referência para obter_dispositivo. Use para descobrir QUAL artigo trata de um tema; para citar, chame depois obter_dispositivo. A busca é textual: tente duas ou três formulações com os termos que a lei usaria.",
@@ -189,8 +203,8 @@ export const buscarLegislacao: Ferramenta = {
 		required: ["termo"],
 		additionalProperties: false,
 	},
-	executar(args) {
-		const base = baseLegislacao();
+	executar(args, contexto) {
+		const base = baseDe(contexto);
 		if (typeof args.termo !== "string" || !args.termo.trim()) throw new ErroFerramenta('O parâmetro "termo" é obrigatório.');
 		const d = lerDiploma(base, args.diploma);
 		if (d.mensagem) return Promise.resolve(texto(`${d.mensagem}\n${rodape(base)}`));
@@ -231,13 +245,13 @@ export function listaDeDiplomas(base: Base): string {
 	return linhas.join("\n");
 }
 
-export const listarDiplomas: Ferramenta = {
+const listarDiplomas: FerramentaLegislacao = {
 	name: "listar_diplomas",
 	description: "Lista os diplomas legais que integram a base embutida, com sigla, nome, número do ato, quantidade de artigos e data da fonte oficial. Use para saber se uma lei está na base e como referi-la em obter_dispositivo e buscar_legislacao.",
 	annotations: SOMENTE_LEITURA,
 	inputSchema: { type: "object", properties: {}, additionalProperties: false },
-	executar() {
-		return Promise.resolve(texto(listaDeDiplomas(baseLegislacao())));
+	executar(_args, contexto) {
+		return Promise.resolve(texto(listaDeDiplomas(baseDe(contexto))));
 	},
 };
 
@@ -329,7 +343,7 @@ export function relatorioEmJson(relatorio: Relatorio): string {
 	);
 }
 
-export const verificarCitacoesLegislacao: Ferramenta = {
+const verificarCitacoesLegislacao: FerramentaLegislacao = {
 	name: "verificar_citacoes_legislacao",
 	description:
 		"Confere, por código e sem modelo de linguagem, todas as referências a artigos de lei em um texto jurídico (minuta, voto, petição, parecer). Para cada referência, diz se o artigo e a subdivisão existem no diploma, se a transcrição confere palavra por palavra com o texto oficial (mostrando as diferenças), se o trecho é de redação anterior não vigente e se o dispositivo está revogado. Termina com um veredito do documento. Use ao analisar um documento recebido e SEMPRE antes de entregar um texto que cite legislação. A ferramenta não altera o texto: aplique você as correções, com obter_dispositivo, e verifique de novo.",
@@ -344,8 +358,8 @@ export const verificarCitacoesLegislacao: Ferramenta = {
 		required: ["texto"],
 		additionalProperties: false,
 	},
-	executar(args) {
-		const base = baseLegislacao();
+	executar(args, contexto) {
+		const base = baseDe(contexto);
 		if (typeof args.texto !== "string" || args.texto.trim() === "") throw new ErroFerramenta('O parâmetro "texto" é obrigatório.');
 		const d = lerDiploma(base, args.diploma_padrao);
 		if (d.mensagem) throw new ErroFerramenta(d.mensagem);
@@ -354,7 +368,8 @@ export const verificarCitacoesLegislacao: Ferramenta = {
 	},
 };
 
-export const FERRAMENTAS_LEGISLACAO: Ferramenta[] = [obterDispositivo, buscarLegislacao, listarDiplomas, verificarCitacoesLegislacao];
+/** Ferramentas sem base própria: quem as chama informa `baseLegislacao` (e, se quiser, `acesso`) no contexto. */
+export const FERRAMENTAS_LEGISLACAO_PURAS: FerramentaLegislacao[] = [obterDispositivo, buscarLegislacao, listarDiplomas, verificarCitacoesLegislacao];
 
 export const INSTRUCOES_LEGISLACAO =
 	"Legislação federal (Constituição, códigos e leis usuais): nunca transcreva dispositivo de lei de memória. Antes de citar o teor de um artigo, parágrafo, inciso ou alínea, chame obter_dispositivo e copie a citação pronta, sem alterar; para descobrir qual artigo trata de um assunto, use buscar_legislacao; para saber se um diploma está na base, listar_diplomas. Informe ao usuário as ressalvas devolvidas (dispositivo revogado, expressão tachada, falta de consenso na fonte, data da fonte). Trecho devolvido entre ~~ ~~ está tachado na fonte oficial e não é texto vigente: não o transcreva como direito em vigor. Diploma ou artigo ausente da base não é inexistente: diga que não está na base e não reconstrua o texto. Ao analisar um documento ou antes de entregar um texto que cite legislação, chame verificar_citacoes_legislacao com o texto integral e corrija o que não conferir.";

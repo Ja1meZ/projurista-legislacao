@@ -1,6 +1,10 @@
 import type { App } from "obsidian";
 import type { Registro } from "../registro";
 import type { Configuracoes } from "../configuracoes";
+import type { AnotacoesFerramenta, ContextoNucleo, EsquemaJson, ResultadoFerramenta } from "./tipos-nucleo";
+
+export { ErroFerramenta } from "./tipos-nucleo";
+export type { Acesso, AnotacoesFerramenta, ConteudoTexto, ContextoNucleo, EsquemaJson, FerramentaNucleo, ResultadoFerramenta } from "./tipos-nucleo";
 
 export type JsonRpcId = string | number | null;
 
@@ -38,35 +42,10 @@ export const CODIGOS = {
 	INTERNO: -32603,
 } as const;
 
-export interface ConteudoTexto {
-	type: "text";
-	text: string;
-}
-
-export interface ResultadoFerramenta {
-	content: ConteudoTexto[];
-	isError?: boolean;
-}
-
-export interface EsquemaJson {
-	type: "object";
-	properties: Record<string, unknown>;
-	required?: string[];
-	additionalProperties?: boolean;
-}
-
-export interface ContextoFerramenta {
+export interface ContextoFerramenta extends ContextoNucleo {
 	app: App;
 	configuracoes: Configuracoes;
 	registro: Registro;
-}
-
-/** Dicas de comportamento do MCP (tools/list → annotations). */
-export interface AnotacoesFerramenta {
-	readOnlyHint?: boolean;
-	destructiveHint?: boolean;
-	idempotentHint?: boolean;
-	openWorldHint?: boolean;
 }
 
 export interface Ferramenta {
@@ -77,11 +56,4 @@ export interface Ferramenta {
 	/** Quando definido, a ferramenta só é anunciada se devolver true (ex.: depende de outro plugin). */
 	disponivel?: (contexto: ContextoFerramenta) => boolean;
 	executar(argumentos: Record<string, unknown>, contexto: ContextoFerramenta): Promise<ResultadoFerramenta>;
-}
-
-export class ErroFerramenta extends Error {
-	constructor(mensagem: string) {
-		super(mensagem);
-		this.name = "ErroFerramenta";
-	}
 }

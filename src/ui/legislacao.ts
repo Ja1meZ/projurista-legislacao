@@ -1,6 +1,7 @@
 import { App, Editor, MarkdownView, Modal, Notice, Setting, SuggestModal, TFile, normalizePath } from "obsidian";
 import type ProjuristaLegislacaoPlugin from "../main";
-import { Artigo, Diploma, baseLegislacao } from "../legislacao/base";
+import type { Artigo, Diploma } from "../legislacao/base";
+import { baseLegislacao } from "../legislacao/embutida";
 import { buscar } from "../legislacao/busca";
 import { Conferencia, Relatorio, verificarTexto } from "../legislacao/comparador";
 import { ROTULO_RESULTADO, TEXTO_VEREDITO, citacaoPronta, fichaDispositivo, textoLiteral } from "../legislacao/ferramentas";

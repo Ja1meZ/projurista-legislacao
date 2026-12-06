@@ -1,7 +1,8 @@
 import { App, Notice, PluginSettingTab, Setting, SettingDefinitionItem } from "obsidian";
 import type ProjuristaLegislacaoPlugin from "../main";
 import { CONFIGURACOES_PADRAO, Configuracoes } from "../configuracoes";
-import { baseLegislacao, resumoCobertura } from "../legislacao/base";
+import { resumoCobertura } from "../legislacao/base";
+import { baseLegislacao } from "../legislacao/embutida";
 import { ModalDispositivo, ModalInstalar } from "./legislacao";
 import { ModalRegistro } from "./modais";
 

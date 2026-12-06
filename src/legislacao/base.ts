@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
-import dados from "../../dados/legislacao.json";
 import { tirarAcentos } from "../comum/normalizar";
+import type { Acesso } from "../mcp/tipos-nucleo";
 import type { ArtigoBruto, Ausente, BaseBruta, DiplomaBruto, NotaBruta, UnidadeBruta } from "./tipos";
 
 export interface Unidade {
@@ -201,12 +201,57 @@ export function chaveSigla(s: string): string {
 	return tirarAcentos(s).toLowerCase().replace(/[^0-9a-z]/g, "");
 }
 
-let instancia: Base | null = null;
+/** Início do motivo dado ao diploma que existe na base completa, mas está fora do acesso (restringirBase). */
+export const MOTIVO_FORA_DO_PLANO = "Diploma fora do acesso desta conta (não incluído no seu plano).";
 
-/** Base embutida (texto JSON), analisada e conferida no primeiro uso. */
-export function baseLegislacao(): Base {
-	if (!instancia) instancia = montarBase(JSON.parse(dados) as BaseBruta);
-	return instancia;
+const PALAVRAS_DO_ATO: Record<string, string[]> = {
+	lei: ["Lei"],
+	lc: ["Lei Complementar", "LC"],
+	dl: ["Decreto-Lei", "DL"],
+	dec: ["Decreto"],
+	ec: ["Emenda Constitucional", "EC"],
+};
+
+/** O diploma fora do acesso passa a ser um "ausente" conhecido: reconhecido pelo nome, pela sigla e pelo número, e não conferido. */
+function ausenteDe(d: Diploma, orientacao: string | undefined): Ausente {
+	const id = identificarAto(d.lei);
+	const formas = [d.sigla, ...d.apelidos];
+	for (const palavra of PALAVRAS_DO_ATO[id.ato.split(":")[0]] ?? []) formas.push(`${palavra} ${id.numero}/${id.ano}`, `${palavra} ${id.numero}`);
+	if (d.sigla === "CF") formas.push("ADCT", "Ato das Disposições Constitucionais Transitórias");
+	return { nome: d.nome, lei: d.lei, formas, motivo: `${MOTIVO_FORA_DO_PLANO}${orientacao ? ` ${orientacao}` : ""}` };
+}
+
+const visoes = new WeakMap<Base, Map<string, Base>>();
+
+/**
+ * Visão da base só com os diplomas permitidos (o seletor é a sigla). Os demais somem da consulta e da
+ * busca e entram em `ausentes`, com o motivo MOTIVO_FORA_DO_PLANO: são reconhecidos e dados como não conferidos.
+ * A visão é guardada por base e por chave do acesso.
+ */
+export function restringirBase(base: Base, acesso: Acesso): Base {
+	if (base.diplomas.every((d) => acesso.permite(d.sigla))) return base;
+	let daBase = visoes.get(base);
+	if (!daBase) visoes.set(base, (daBase = new Map<string, Base>()));
+	let visao = daBase.get(acesso.chave);
+	if (!visao) {
+		const diplomas = base.diplomas.filter((d) => acesso.permite(d.sigla));
+		const permitidos = new Set(diplomas);
+		visao = {
+			versao: base.versao,
+			geradoEm: base.geradoEm,
+			aviso: base.aviso,
+			diplomas,
+			ausentes: [...base.ausentes, ...base.diplomas.filter((d) => !permitidos.has(d)).map((d) => ausenteDe(d, acesso.orientacao))],
+			totalArtigos: diplomas.reduce((n, d) => n + d.artigos.length, 0),
+			adulterados: base.adulterados,
+			porSigla: (sigla) => {
+				const d = base.porSigla(sigla);
+				return d && permitidos.has(d) ? d : undefined;
+			},
+		};
+		daBase.set(acesso.chave, visao);
+	}
+	return visao;
 }
 
 export function resumoCobertura(base: Base): string {
