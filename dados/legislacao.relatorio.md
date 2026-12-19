@@ -1,18 +1,18 @@
-# Base de legislação 2026.12.06
+# Base de legislação 2026.12.19
 
-- Diplomas: 71
-- Notas lidas: 2140
-- Artigos: 11546
-- Artigos sem recorte (planos): 229 (2.0%)
-- Notas fora da forma NFC: 10
+- Diplomas: 72
+- Notas lidas: 2180
+- Artigos: 11818
+- Artigos sem recorte (planos): 229 (1.9%)
+- Notas fora da forma NFC: 8
 
 | Sigla | Diploma | Fonte | Artigos | Planos | Rubricas | Linhas soltas |
 |---|---|---|---|---|---|---|
 | CLT | Consolidação das Leis do Trabalho | 2026-11-30 | 1043 | 73 | 0 | 121 |
-| CF | Constituição da República Federativa do Brasil | 2026-11-30 | 424 | 3 | 0 | 0 |
+| CF | Constituição da República Federativa do Brasil | 2026-12-19 | 434 | 3 | 0 | 0 |
 | CMont | Convenção de Montreal (Decreto 5.910-2006) | 2026-12-06 | 57 | 0 | 0 | 125 |
 | CBA | Código Brasileiro de Aeronáutica | 2026-12-06 | 350 | 5 | 0 | 5 |
-| CC | Código Civil | 2026-10-14 | 2094 | 8 | 0 | 8 |
+| CC | Código Civil | 2026-12-19 | 2094 | 8 | 0 | 7 |
 | CP | Código Penal | 2026-10-01 | 434 | 1 | 444 | 17 |
 | CTN | Código Tributário Nacional | 2026-09-30 | 234 | 5 | 0 | 0 |
 | CDC | Código de Defesa do Consumidor | 2026-10-01 | 130 | 8 | 0 | 10 |
@@ -45,7 +45,7 @@
 | LDes | Lei Geral de Desapropriação | 2026-11-30 | 49 | 0 | 0 | 3 |
 | LGPD | Lei Geral de Proteção de Dados Pessoais | 2026-11-30 | 80 | 2 | 0 | 0 |
 | LMP | Lei Maria da Penha | 2026-10-14 | 57 | 4 | 0 | 1 |
-| LOS | Lei Orgânica da Saúde | 2026-10-01 | 89 | 0 | 0 | 1 |
+| LOS | Lei Orgânica da Saúde | 2026-12-19 | 89 | 0 | 0 | 1 |
 | LACP | Lei da Ação Civil Pública | 2026-09-30 | 23 | 0 | 0 | 0 |
 | LAP | Lei da Ação Popular | 2026-09-30 | 22 | 1 | 0 | 0 |
 | LPT | Lei da Prisão Temporária | 2026-10-01 | 7 | 1 | 0 | 0 |
@@ -54,10 +54,11 @@
 | LAA | Lei de Abuso de Autoridade | 2026-09-30 | 46 | 4 | 0 | 1 |
 | LAI | Lei de Acesso à Informação | 2026-10-01 | 49 | 2 | 0 | 0 |
 | LConc | Lei de Concessões | 2026-10-01 | 52 | 0 | 0 | 0 |
-| LCA | Lei de Crimes Ambientais | 2026-10-01 | 87 | 0 | 0 | 0 |
-| LD | Lei de Drogas | 2026-10-14 | 100 | 0 | 0 | 1 |
+| LCA | Lei de Crimes Ambientais | 2026-12-19 | 88 | 0 | 0 | 0 |
+| LD | Lei de Drogas | 2026-12-19 | 100 | 0 | 0 | 1 |
 | LEF | Lei de Execução Fiscal | 2026-11-30 | 42 | 0 | 0 | 0 |
 | LEP | Lei de Execução Penal | 2026-09-30 | 219 | 0 | 0 | 1 |
+| LREF | Lei de Falências e Recuperação de Empresas | 2026-12-19 | 261 | 0 | 14 | 3 |
 | LIA | Lei de Improbidade Administrativa | 2026-10-01 | 35 | 0 | 0 | 0 |
 | LIT | Lei de Interceptação Telefônica | 2026-09-30 | 14 | 0 | 0 | 0 |
 | LINDB | Lei de Introdução às Normas do Direito Brasileiro | 2026-09-30 | 30 | 0 | 0 | 0 |
