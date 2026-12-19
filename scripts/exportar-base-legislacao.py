@@ -37,6 +37,7 @@ NIVEIS = ["parte", "livro", "titulo", "capitulo", "secao", "subsecao"]
 
 ASPAS_ABRE = "“\"‘'"
 RE_PONTILHADO = re.compile(r"\.{6,}|…{3,}")
+RE_PONTILHADO_COM_VALOR = re.compile(r"(?:\.{6,}|…{3,})\s*\d[\d.,]*\s*%\s*[;.,]?\s*(?:\([^()]*\)\s*)*$")
 
 RE_CAPUT = re.compile(r"^Art(?:igo)?\.?\s*(\d{1,4}(?:\.\d{3})?)\s*[ºo°]?\s*(-[A-Z](?:-[A-Z])?)?(?![\w])")
 # o sufixo ("§ 2º-A") vem colado ao hífen; "§ 2º - A Dívida" é o § 2º com hífen separador e texto iniciado por "A"
@@ -151,7 +152,9 @@ def estruturar(linhas, chave):
     num_base = chave.split(":")[-1]
     # 1) citação de outro diploma dentro do artigo: sem recorte confiável
     for s in limpas:
-        if RE_PONTILHADO.search(s):
+        # pontilhado que conduz a um valor ("I - até 200 empregados......2%;", Lei 8.213, art. 93) é tabela
+        # do próprio artigo, não omissão de texto de outro diploma
+        if RE_PONTILHADO.search(s) and not RE_PONTILHADO_COM_VALOR.search(s):
             return None, [], "texto de outro diploma citado no artigo (linha pontilhada)", 0
         if s[:1] in ASPAS_ABRE and re.match(r"^.(?:Art|§|Par[áa]grafo|[IVXLC]+\s*[-–—]|[a-z]\))", s):
             return None, [], "texto de outro diploma citado no artigo (dispositivo entre aspas)", 0
