@@ -1,14 +1,14 @@
-# Base de legislação 2026.12.19
+# Base de legislação 2026.12.31
 
 - Diplomas: 72
-- Notas lidas: 2180
-- Artigos: 11818
+- Notas lidas: 2181
+- Artigos: 11834
 - Artigos sem recorte (planos): 229 (1.9%)
-- Notas fora da forma NFC: 8
+- Notas fora da forma NFC: 4
 
 | Sigla | Diploma | Fonte | Artigos | Planos | Rubricas | Linhas soltas |
 |---|---|---|---|---|---|---|
-| CLT | Consolidação das Leis do Trabalho | 2026-11-30 | 1043 | 73 | 0 | 121 |
+| CLT | Consolidação das Leis do Trabalho | 2026-12-31 | 1056 | 73 | 0 | 121 |
 | CF | Constituição da República Federativa do Brasil | 2026-12-19 | 434 | 3 | 0 | 0 |
 | CMont | Convenção de Montreal (Decreto 5.910-2006) | 2026-12-06 | 57 | 0 | 0 | 125 |
 | CBA | Código Brasileiro de Aeronáutica | 2026-12-06 | 350 | 5 | 0 | 5 |
@@ -17,8 +17,8 @@
 | CTN | Código Tributário Nacional | 2026-09-30 | 234 | 5 | 0 | 0 |
 | CDC | Código de Defesa do Consumidor | 2026-10-01 | 130 | 8 | 0 | 10 |
 | CPC | Código de Processo Civil | 2026-11-30 | 1074 | 8 | 0 | 0 |
-| CPP | Código de Processo Penal | 2026-11-30 | 853 | 2 | 1 | 4 |
-| CTB | Código de Trânsito Brasileiro | 2026-09-30 | 391 | 0 | 0 | 380 |
+| CPP | Código de Processo Penal | 2026-12-31 | 853 | 2 | 1 | 4 |
+| CTB | Código de Trânsito Brasileiro | 2026-12-31 | 392 | 0 | 0 | 393 |
 | D20910 | Decreto 20.910-1932 — Prescrição Quinquenal | 2026-09-30 | 11 | 0 | 0 | 0 |
 | D6514 | Decreto 6.514-2008 — Infrações Ambientais | 2026-10-01 | 183 | 7 | 16 | 58 |
 | DL911 | Decreto-Lei 911-1969 — Alienação Fiduciária | 2026-12-06 | 16 | 1 | 0 | 0 |
@@ -26,9 +26,9 @@
 | EC136 | Emenda Constitucional 136-2025 — Limite de Pagamento de Precatórios | 2026-10-14 | 9 | 3 | 0 | 0 |
 | EOAB | Estatuto da Advocacia e da OAB | 2026-10-01 | 96 | 0 | 0 | 3 |
 | EstCid | Estatuto da Cidade | 2026-10-01 | 62 | 5 | 0 | 0 |
-| ECA | Estatuto da Criança e do Adolescente | 2026-11-30 | 329 | 4 | 0 | 4 |
-| EPI | Estatuto da Pessoa Idosa | 2026-10-01 | 118 | 7 | 0 | 0 |
-| EPD | Estatuto da Pessoa com Deficiência | 2026-10-01 | 130 | 22 | 0 | 2 |
+| ECA | Estatuto da Criança e do Adolescente | 2026-12-31 | 329 | 4 | 0 | 4 |
+| EPI | Estatuto da Pessoa Idosa | 2026-12-31 | 119 | 7 | 0 | 0 |
+| EPD | Estatuto da Pessoa com Deficiência | 2026-12-31 | 131 | 22 | 0 | 2 |
 | EDesarm | Estatuto do Desarmamento | 2026-09-30 | 41 | 0 | 7 | 0 |
 | EMPU | Estatuto do Ministério Público da União | 2026-11-10 | 295 | 0 | 0 | 0 |
 | L10820 | Lei 10.820-2003 — Crédito Consignado | 2026-12-06 | 23 | 4 | 0 | 0 |
@@ -43,7 +43,7 @@
 | LAC | Lei Anticorrupção | 2026-10-01 | 33 | 0 | 0 | 0 |
 | LC26 | Lei Complementar 26-1975 — PIS-PASEP | 2026-12-06 | 8 | 0 | 0 | 0 |
 | LDes | Lei Geral de Desapropriação | 2026-11-30 | 49 | 0 | 0 | 3 |
-| LGPD | Lei Geral de Proteção de Dados Pessoais | 2026-11-30 | 80 | 2 | 0 | 0 |
+| LGPD | Lei Geral de Proteção de Dados Pessoais | 2026-12-31 | 80 | 2 | 0 | 0 |
 | LMP | Lei Maria da Penha | 2026-10-14 | 57 | 4 | 0 | 1 |
 | LOS | Lei Orgânica da Saúde | 2026-12-19 | 89 | 0 | 0 | 1 |
 | LACP | Lei da Ação Civil Pública | 2026-09-30 | 23 | 0 | 0 | 0 |
@@ -65,7 +65,7 @@
 | LLD | Lei de Lavagem de Dinheiro | 2026-09-30 | 28 | 1 | 0 | 1 |
 | LLC | Lei de Licitações e Contratos | 2026-09-30 | 196 | 4 | 0 | 0 |
 | LMed | Lei de Mediação | 2026-10-01 | 48 | 2 | 0 | 1 |
-| LRF | Lei de Responsabilidade Fiscal | 2026-11-30 | 83 | 1 | 0 | 0 |
+| LRF | Lei de Responsabilidade Fiscal | 2026-12-31 | 83 | 1 | 0 | 0 |
 | LTort | Lei de Tortura | 2026-09-30 | 4 | 0 | 0 | 0 |
 | LInq | Lei do Inquilinato | 2026-12-06 | 91 | 4 | 0 | 1 |
 | LMS | Lei do Mandado de Segurança | 2026-09-30 | 29 | 0 | 0 | 1 |
@@ -84,8 +84,8 @@
 ## Motivos de artigo plano
 
 - outra linha iniciada por 'Art.' dentro do artigo: 98
-- texto de outro diploma citado no artigo (linha pontilhada): 69
-- texto de outro diploma citado no artigo (dispositivo entre aspas): 32
+- texto de outro diploma citado no artigo (linha pontilhada): 68
+- texto de outro diploma citado no artigo (dispositivo entre aspas): 33
 - caput não localizado: 8
 - texto de outro diploma citado no artigo (NR): 6
 - sequência quebrada em §1: 4
@@ -119,7 +119,7 @@
 - EstCid: art. 53 — texto de outro diploma citado no artigo (linha pontilhada); art. 54 — texto de outro diploma citado no artigo (dispositivo entre aspas); art. 55 — texto de outro diploma citado no artigo (linha pontilhada); art. 56 — texto de outro diploma citado no artigo (linha pontilhada); art. 57 — texto de outro diploma citado no artigo (linha pontilhada)
 - ECA: art. 46 — sequência quebrada em §2; art. 260 — sequência quebrada em §1; art. 263 — texto de outro diploma citado no artigo (linha pontilhada); art. 264 — texto de outro diploma citado no artigo (linha pontilhada)
 - EPI: art. 53 — texto de outro diploma citado no artigo (dispositivo entre aspas); art. 101 — texto sem rótulo antes do caput; art. 110 — texto de outro diploma citado no artigo (linha pontilhada); art. 111 — texto de outro diploma citado no artigo (linha pontilhada); art. 112 — texto de outro diploma citado no artigo (linha pontilhada); art. 113 — texto de outro diploma citado no artigo (linha pontilhada)
-- EPD: art. 96 — texto de outro diploma citado no artigo (linha pontilhada); art. 97 — texto de outro diploma citado no artigo (linha pontilhada); art. 98 — texto de outro diploma citado no artigo (linha pontilhada); art. 99 — texto de outro diploma citado no artigo (linha pontilhada); art. 100 — texto de outro diploma citado no artigo (linha pontilhada); art. 101 — texto de outro diploma citado no artigo (linha pontilhada)
+- EPD: art. 96 — texto de outro diploma citado no artigo (linha pontilhada); art. 97 — texto de outro diploma citado no artigo (linha pontilhada); art. 98 — texto de outro diploma citado no artigo (dispositivo entre aspas); art. 99 — texto de outro diploma citado no artigo (linha pontilhada); art. 100 — texto de outro diploma citado no artigo (linha pontilhada); art. 101 — texto de outro diploma citado no artigo (linha pontilhada)
 - L10820: art. 2º — sequência quebrada em IV; art. 6º — sequência quebrada em §7; art. 6º-B — outra linha iniciada por 'Art.' dentro do artigo; art. 7º — texto de outro diploma citado no artigo (linha pontilhada)
 - L10931: art. 23 — outra linha iniciada por 'Art.' dentro do artigo; art. 53 — texto de outro diploma citado no artigo (NR); art. 54 — texto de outro diploma citado no artigo (linha pontilhada); art. 55 — texto de outro diploma citado no artigo (NR); art. 56 — texto de outro diploma citado no artigo (linha pontilhada); art. 57 — texto de outro diploma citado no artigo (linha pontilhada)
 - L9494: art. 2º — texto de outro diploma citado no artigo (dispositivo entre aspas)

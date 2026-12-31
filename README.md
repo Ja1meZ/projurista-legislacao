@@ -30,14 +30,14 @@ O plugin aguarda a inclusão no diretório oficial de plugins não oficiais do O
 
 ## A base
 
-Versão 2026.12.19: **72 diplomas e 11.818 artigos** — 71 diplomas federais, em texto do Portal da Legislação (Planalto), e o Regimento Interno do Tribunal de Justiça de Pernambuco (RITJPE, versão consolidada de 01/10/2026, até a Emenda Regimental n. 46/2026, em texto do portal do TJPE) —, entre eles a Constituição Federal (com o ADCT), os Códigos Civil, de Processo Civil, Penal, de Processo Penal, Tributário Nacional, de Defesa do Consumidor e de Trânsito, a CLT, o ECA, a Lei de Execução Penal, a Lei de Improbidade Administrativa, a Lei de Drogas, a Lei Maria da Penha, a Lei de Licitações e Contratos, a Lei de Falências e Recuperação de Empresas, a LGPD e as leis processuais usuais. A lista completa, com as datas das fontes, sai do comando `listar_diplomas` e do arquivo [`dados/legislacao.relatorio.md`](dados/legislacao.relatorio.md).
+Versão 2026.12.31: **72 diplomas e 11.834 artigos** — 71 diplomas federais, em texto do Portal da Legislação (Planalto), e o Regimento Interno do Tribunal de Justiça de Pernambuco (RITJPE, versão consolidada de 01/10/2026, até a Emenda Regimental n. 46/2026, em texto do portal do TJPE) —, entre eles a Constituição Federal (com o ADCT), os Códigos Civil, de Processo Civil, Penal, de Processo Penal, Tributário Nacional, de Defesa do Consumidor e de Trânsito, a CLT, o ECA, a Lei de Execução Penal, a Lei de Improbidade Administrativa, a Lei de Drogas, a Lei Maria da Penha, a Lei de Licitações e Contratos, a Lei de Falências e Recuperação de Empresas, a LGPD e as leis processuais usuais. A lista completa, com as datas das fontes, sai do comando `listar_diplomas` e do arquivo [`dados/legislacao.relatorio.md`](dados/legislacao.relatorio.md).
 
 Como a base é feita:
 
 1. O texto vem das páginas oficiais do Portal da Legislação (Planalto), convertido por três vias independentes; o texto de cada artigo é decidido por consenso entre elas.
 2. Cada nota de origem tem um sha256 do bloco literal. O exportador (`scripts/exportar-base-legislacao.py`) recalcula todos e recusa a exportação se um único hash não fechar.
 3. Cada artigo ganha o próprio sha256. O plugin o recalcula ao carregar a base e descarta o artigo que não conferir.
-4. A divisão em parágrafos, incisos, alíneas e itens é calculada por regra na exportação. Quando a estrutura de um artigo não é inequívoca (por exemplo, artigo que transcreve dispositivos de outra lei), ele fica sem recorte: o plugin entrega o artigo inteiro e avisa, em vez de arriscar um recorte errado. Na versão atual, isso alcança 198 artigos (1,9%).
+4. A divisão em parágrafos, incisos, alíneas e itens é calculada por regra na exportação. Quando a estrutura de um artigo não é inequívoca (por exemplo, artigo que transcreve dispositivos de outra lei), ele fica sem recorte: o plugin entrega o artigo inteiro e avisa, em vez de arriscar um recorte errado. Na versão atual, isso alcança 229 artigos (1,9%).
 
 ## Limites que você precisa conhecer
 
